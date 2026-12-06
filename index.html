@@ -643,7 +643,7 @@
 <div class="top-strip">
   <div class="clock-area">
     <div id="clockTime" class="clock-time">--:--</div>
-    <div id="clockDate" class="clock-date">----年--月--日 (-)</div>
+    <div id="clockDate" class="clock-date">---, --- --, ----</div>
   </div>
 
   <div class="weather-area">
@@ -838,13 +838,14 @@
   // 1. 時計更新（分表記） & 深夜4:00リロード
   function updateClock() {
     const now = new Date();
-    const days = ['日','月','火','水','木','金','土'];
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     const ss = String(now.getSeconds()).padStart(2, '0');
     document.getElementById('clockTime').textContent = hh + ':' + mm;
     document.getElementById('clockDate').textContent =
-      now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日 (' + days[now.getDay()] + ')';
+      days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
 
     // 深夜4:00自動リロード
     if (hh === '04' && mm === '00' && ss === '00') {
