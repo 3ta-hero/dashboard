@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Smart Home Dashboard</title>
+<style>
+  :root {
+    --bg-grad: linear-gradient(135deg, #334155 0%, #1E293B 60%, #1E2430 100%);
+    --card-bg: rgba(71, 85, 105, 0.34);
+    --card-border: rgba(255, 255, 255, 0.20);
+    --inner-bg: rgba(255, 255, 255, 0.09);
+    --btn-bg: rgba(255, 255, 255, 0.12);
+    --btn-hover: rgba(255, 255, 255, 0.22);
+    --text: #F8FAFC;
+    --sub: #CBD5E1;
+    --border: rgba(255, 255, 255, 0.18);
+    --accent: #3B82F6;
+    --warm: #F97316;
+    --cool: #38BDF8;
+    --dry: #14B8A6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    background: var(--bg-grad);
+    color: var(--text);
+    height: 100vh;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  /* 天気連動背景 */
+  body.weather-sunny {
+    background:
+      radial-gradient(circle at 78% 12%, rgba(251, 191, 36, 0.36) 0%, transparent 50%),
+      radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.28) 0%, transparent 55%),
+      linear-gradient(135deg, #2D4A6E 0%, #334155 55%, #1E293B 100%);
+  }
+  body.weather-partly {
+    background:
+      radial-gradient(circle at 78% 14%, rgba(226, 232, 240, 0.26) 0%, transparent 52%),
+      radial-gradient(circle at 22% 20%, rgba(96, 165, 250, 0.22) 0%, transparent 55%),
+      linear-gradient(135deg, #3B495E 0%, #2E3B4E 55%, #1E293B 100%);
+  }
+  body.weather-cloudy {
+    background:
+      radial-gradient(circle at 50% 8%, rgba(212, 212, 216, 0.24) 0%, transparent 60%),
+      linear-gradient(135deg, #52525B 0%, #3F3F46 55%, #27272A 100%);
+  }
+  body.weather-rain {
+    background:
+      radial-gradient(circle at 76% 16%, rgba(56, 189, 248, 0.34) 0%, transparent 54%),
+      radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.28) 0%, transparent 55%),
+      linear-gradient(135deg, #1E3A5F 0%, #273B59 55%, #17253B 100%);
+  }
+  body.weather-snow {
+    background:
+      radial-gradient(circle at 72% 14%, rgba(224, 242, 254, 0.36) 0%, transparent 54%),
+      radial-gradient(circle at 20% 25%, rgba(186, 230, 253, 0.24) 0%, transparent 55%),
+      linear-gradient(135deg, #475569 0%, #3B4C63 55%, #273549 100%);
+  }
+  body.weather-storm {
+    background:
+      radial-gradient(circle at 75% 18%, rgba(168, 85, 247, 0.32) 0%, transparent 54%),
+      linear-gradient(135deg, #2E285E 0%, #27273F 58%, #18182B 100%);
+  }
+
+  /* 上部: カードなしのDate&Time & Weather統合ヘッダー */
+  .top-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+    padding: 8px 8px;
+    flex: 0 0 auto;
+  }
+  .clock-area {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .clock-time {
+    font-size: 92px;
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -3px;
+    color: #FFFFFF;
+    text-shadow: 0 2px 12px rgba(15, 23, 42, 0.22);
+  }
+  .clock-date {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--sub);
+    margin-top: 8px;
+  }
+
+  .weather-area {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .weather-now {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .weather-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .weather-icon-lg { font-size: 62px; line-height: 1; }
+  .weather-temp-lg { font-size: 58px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
+  .weather-minmax {
+    text-align: right;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sub);
+    line-height: 1.6;
+  }
+  .hourly-list {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .hourly-item {
+    text-align: center;
+    font-size: 11px;
+    flex: 1;
+    padding: 3px 2px;
+  }
+  .hourly-item .h-time { color: var(--sub); font-size: 10px; font-weight: 700; }
+  .hourly-item .h-icon { font-size: 16px; margin: 2px 0; }
+  .hourly-item .h-temp { font-weight: 700; }
+  .hourly-item .h-pop { color: #7DD3FC; font-size: 10px; font-weight: 700; }
+
+  /* 下部: 左右2列グリッド */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+  @media (max-width: 720px) {
+    body { height: auto; overflow-y: auto; }
+    .top-strip, .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card-bg);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-radius: 18px;
+    padding: 12px 15px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.22);
+    border: 1px solid var(--card-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sub);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .card-header .card-title { margin-bottom: 0; }
+  .icon-btn {
+    flex: 0 0 auto;
+    padding: 3px 9px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+
+  /* 左1列全体: CALENDAR（予定とToDoを同じ縦幅に揃える） */
+  .calendar-card {
+    flex: 1;
+    justify-content: flex-start;
+  }
+  .cal-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  .cal-pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .cal-sub-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sub);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .scroll-list {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .empty-msg {
+    color: var(--sub);
+    font-size: 12px;
+    padding: 8px 0;
+    text-align: center;
+  }
+  .event-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    background: var(--inner-bg);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    font-size: 13px;
+  }
+  .event-time {
+    font-size: 12px;
+    font-weight: 700;
+    color: #7DD3FC;
+    white-space: nowrap;
+  }
+  .event-title {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Todo */
+  .todo-add-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .todo-add-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+  }
+  .todo-add-row input::placeholder { color: var(--sub); }
+  .todo-add-row button {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    background: var(--inner-bg);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .todo-item.done .todo-text {
+    text-decoration: line-through;
+    color: var(--sub);
+  }
+  .todo-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 2px solid #94A3B8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    flex-shrink: 0;
+    background: transparent;
+  }
+  .todo-item.done .todo-check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFF;
+  }
+  .todo-text {
+    flex: 1;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 右1: MUSIC（ジャケット少し小さめに調整＋右側中央揃え＋長タイトル自動スクロール） */
+  .music-card {
+    flex: 1;
+    justify-content: space-between;
+    padding: 11px 14px;
+    gap: 6px;
+  }
+  .music-row {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .music-thumb-wrap {
+    height: 100%;
+    max-height: 150px;
+    max-width: 40%;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    background: var(--inner-bg);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 42px;
+    color: var(--sub);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.3);
+  }
+  .music-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .music-right {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+  }
+  .music-meta {
+    width: 100%;
+    overflow: hidden;
+  }
+  .music-title {
+    font-size: 17px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .music-title-text {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .music-title.scrolling .music-title-text {
+    padding-left: 100%;
+    -webkit-animation: titleMarquee 11s linear infinite;
+    animation: titleMarquee 11s linear infinite;
+  }
+  @-webkit-keyframes titleMarquee {
+    0% { -webkit-transform: translateX(0); transform: translateX(0); }
+    100% { -webkit-transform: translateX(-100%); transform: translateX(-100%); }
+  }
+  @keyframes titleMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+  .music-artist {
+    font-size: 13px;
+    color: var(--sub);
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .music-controls {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+  }
+  .spot-btn {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #E2E8F0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .spot-btn:active {
+    background: rgba(255, 255, 255, 0.16);
+    transform: scale(0.94);
+  }
+  .spot-play {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #1E293B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
+  }
+  .spot-play:active {
+    background: #E2E8F0;
+    transform: scale(0.94);
+  }
+
+  /* 右2: REMOTE CONTROL by SwitchBot */
+  .remote-card {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  .hub2-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--inner-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .hub2-label {
+    font-size: 10px;
+    color: var(--sub);
+    font-weight: 700;
+  }
+  .remote-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .remote-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .light-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .light-row button {
+    padding: 12px 8px;
+  }
+
+  /* エアコン 4列同幅 */
+  .ac-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 54px 54px;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .rocker {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    background: var(--btn-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .rocker-btn {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: 6px 4px;
+    font-size: 15px;
+    font-weight: 800;
+    flex: 1;
+    color: var(--text);
+  }
+  .rocker-btn:active {
+    background: rgba(255, 255, 255, 0.18);
+    transform: none;
+  }
+  .rocker-mid {
+    text-align: center;
+    padding: 4px 2px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--inner-bg);
+  }
+  .rocker-label {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--sub);
+    display: block;
+  }
+  .rocker-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .ac-cell-btn {
+    padding: 8px 4px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.15;
+  }
+  .fan-sub {
+    font-size: 10px;
+    color: var(--sub);
+    margin-top: 2px;
+  }
+
+  /* 右3: Gemini Live */
+  .gemini-card {
+    padding: 10px 14px;
+    flex: 0 0 auto;
+  }
+  .gemini-btn {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.82), rgba(139, 92, 246, 0.82));
+    color: #FFF;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 15px;
+    border-radius: 12px;
+    padding: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* ボタン共通 */
+  button {
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1;
+  }
+  button:active { background: var(--btn-hover); transform: scale(0.98); }
+  button.primary { background: rgba(59, 130, 246, 0.78); color: #FFF; border-color: rgba(147, 197, 253, 0.45); }
+  button.active-cool { background: rgba(14, 165, 233, 0.82); color: #FFF; border-color: rgba(125, 211, 252, 0.5); }
+  button.active-warm { background: rgba(249, 115, 22, 0.82); color: #FFF; border-color: rgba(253, 186, 116, 0.5); }
+  button.active-dry { background: rgba(20, 184, 166, 0.82); color: #FFF; border-color: rgba(94, 234, 212, 0.5); }
+
+  /* Geminiモーダル */
+  .modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 20px; z-index: 100;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: rgba(51, 65, 85, 0.90);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    width: 100%; max-width: 600px;
+    border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px;
+    border: 1px solid var(--card-border);
+    color: var(--text);
+  }
+  .chat-log {
+    height: 220px; overflow-y: auto; background: rgba(30, 41, 59, 0.72);
+    border-radius: 12px; padding: 14px; font-size: 16px; line-height: 1.6;
+    border: 1px solid var(--border);
+  }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input {
+    flex: 1; padding: 12px; border: 1px solid var(--border);
+    border-radius: 10px; font-size: 16px;
+    background: rgba(255, 255, 255, 0.12); color: var(--text);
+  }
+
+  /* Hub 2 照度レベル1 自動ダークモードオーバーレイ */
+  #nightOverlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.78); z-index: 50; pointer-events: auto;
+  }
+</style>
+</head>
+<body class="weather-sunny">
+
+<!-- 上部: カードなしのDate&Time & Weather 統合ヘッダー -->
+<div class="top-strip">
+  <div class="clock-area">
+    <div id="clockTime" class="clock-time">--:--</div>
+    <div id="clockDate" class="clock-date">----年--月--日 (-)</div>
+  </div>
+
+  <div class="weather-area">
+    <div class="weather-now">
+      <div class="weather-main">
+        <span id="wIcon" class="weather-icon-lg">☀️</span>
+        <span id="wTemp" class="weather-temp-lg">--°</span>
+      </div>
+      <div class="weather-minmax">
+        <div>最高 <span id="wMax">--</span>°</div>
+        <div>最低 <span id="wMin">--</span>°</div>
+      </div>
+    </div>
+    <div id="hourlyList" class="hourly-list"></div>
+  </div>
+</div>
+
+<!-- 下部: 左右2列 -->
+<div class="grid">
+  <!-- 左列全体: CALENDAR -->
+  <div class="col">
+    <div class="card calendar-card">
+      <div class="card-header">
+        <div class="card-title">CALENDAR</div>
+        <button class="icon-btn" onclick="refreshAll()">↻ 更新</button>
+      </div>
+      <div class="cal-stack">
+        <div class="cal-pane">
+          <div class="cal-sub-title"><span>今日の予定</span></div>
+          <div id="scheduleList" class="scroll-list">
+            <div class="empty-msg">読込中...</div>
+          </div>
+        </div>
+        <div class="cal-pane">
+          <div class="cal-sub-title">
+            <span>ToDo</span>
+            <span id="todoCount">0件</span>
+          </div>
+          <div class="todo-add-row">
+            <input id="todoInput" type="text" placeholder="追加..." onkeydown="if(event.key==='Enter')addTodo()">
+            <button class="primary" onclick="addTodo()">＋</button>
+          </div>
+          <div id="todoList" class="scroll-list">
+            <div class="empty-msg">読込中...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右列: MUSIC → REMOTE CONTROL by SwitchBot → Gemini Live -->
+  <div class="col">
+    <div class="card music-card">
+      <div class="card-title" style="margin-bottom:0;">MUSIC</div>
+      <div class="music-row">
+        <div class="music-thumb-wrap">
+          <span id="mThumbFallback">🎵</span>
+          <img id="mThumb" class="music-thumb" alt="Album Art">
+        </div>
+        <div class="music-right">
+          <div class="music-meta">
+            <div id="mTitle" class="music-title"><span id="mTitleText" class="music-title-text">再生待機中</span></div>
+            <div id="mArtist" class="music-artist">---</div>
+          </div>
+          <div class="music-controls">
+            <button class="spot-btn" aria-label="前の曲" onclick="sendMusic('prev')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button id="mPlayBtn" class="spot-play" aria-label="再生/停止" onclick="toggleMusic()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="spot-btn" aria-label="次の曲" onclick="sendMusic('next')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card remote-card">
+      <div class="card-header">
+        <div class="card-title">REMOTE CONTROL by SwitchBot</div>
+        <div class="hub2-badge">
+          <span class="hub2-label">室温</span>
+          <span id="hubTemp">--.-℃</span>
+          <span class="hub2-label">湿度</span>
+          <span id="hubHumidity">--%</span>
+        </div>
+      </div>
+
+      <div class="remote-block">
+        <div class="remote-section-label">照明</div>
+        <div class="light-row">
+          <button class="primary" onclick="sendSB({target:'light', cmd:'on'})">ON</button>
+          <button onclick="sendSB({target:'light', cmd:'off'})">OFF</button>
+          <button onclick="sendSB({target:'light', cmd:'全灯'})">全灯</button>
+          <button onclick="sendSB({target:'light', cmd:'常夜灯'})">常夜灯</button>
+        </div>
+      </div>
+
+      <div class="remote-block">
+        <div class="remote-section-label">エアコン</div>
+        <div class="ac-grid">
+          <!-- 左端1列: 温度ロッカー -->
+          <div class="rocker">
+            <button class="rocker-btn" onclick="sendSB({target:'ac', tempDelta:1})">＋</button>
+            <div class="rocker-mid">
+              <span class="rocker-label">温度</span>
+              <span class="rocker-val"><span id="acTemp">25</span>℃</span>
+            </div>
+            <button class="rocker-btn" onclick="sendSB({target:'ac', tempDelta:-1})">－</button>
+          </div>
+
+          <!-- 右側3列 1行目: 冷房・除湿・暖房 -->
+          <button id="btnCool" class="ac-cell-btn" onclick="sendSB({target:'ac', mode:2})">冷房</button>
+          <button id="btnDry" class="ac-cell-btn" onclick="sendSB({target:'ac', mode:3})">除湿</button>
+          <button id="btnWarm" class="ac-cell-btn" onclick="sendSB({target:'ac', mode:5})">暖房</button>
+
+          <!-- 右側3列 2行目: 風量・停止・風向 -->
+          <button class="ac-cell-btn" onclick="cycleFan()">
+            <span>風量</span>
+            <span id="acFanLabel" class="fan-sub">自動</span>
+          </button>
+          <button class="ac-cell-btn" onclick="sendSB({target:'ac', cmd:'off'})">停止</button>
+          <button class="ac-cell-btn" onclick="sendSB({target:'ac', cmd:'swing'})">風向</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card gemini-card">
+      <button class="gemini-btn" onclick="openGemini()">✨ Gemini Live</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自動ダークモードオーバーレイ（タップで一時解除） -->
+<div id="nightOverlay" onclick="dismissNightOverlay()"></div>
+
+<!-- Gemini 会話モーダル -->
+<div id="geminiModal" class="modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-weight:800;font-size:18px;">✨ Gemini Live</span>
+      <button style="flex:0 0 80px;padding:8px;" onclick="closeGemini()">閉じる</button>
+    </div>
+    <div id="chatLog" class="chat-log">マイクボタンを押して話しかけるか、下にテキストを入力してください。</div>
+    <div class="chat-input-row">
+      <button id="micBtn" style="flex:0 0 60px;" onclick="startVoice()">🎤</button>
+      <input id="chatInput" type="text" placeholder="質問を入力..." onkeydown="if(event.key==='Enter')submitGemini()">
+      <button class="primary" style="flex:0 0 80px;" onclick="submitGemini()">送信</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ★ここにGASのウェブアプリURLを設定
+  const GAS_ENDPOINT = 'https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec';
+
+  let isMusicPlaying = false;
+  let nightDismissed = false;
+  let hasHub2LightSensor = false;
+  let currentAcFan = 1; // 1:自動, 2:弱, 3:中, 4:強
+  const FAN_LABELS = { 1: '自動', 2: '弱', 3: '中', 4: '強' };
+
+  const PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  const PAUSE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function updateMusicTitle(title) {
+    const titleBox = document.getElementById('mTitle');
+    const titleText = document.getElementById('mTitleText');
+    if (titleText.textContent !== title) {
+      titleText.textContent = title;
+    }
+    titleBox.classList.remove('scrolling');
+    if (titleText.scrollWidth > titleBox.clientWidth + 2) {
+      titleBox.classList.add('scrolling');
+    }
+  }
+  window.addEventListener('resize', function() {
+    const titleText = document.getElementById('mTitleText');
+    if (titleText) updateMusicTitle(titleText.textContent);
+  });
+
+  // 1. 時計更新（分表記） & 深夜4:00リロード
+  function updateClock() {
+    const now = new Date();
+    const days = ['日','月','火','水','木','金','土'];
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('clockTime').textContent = hh + ':' + mm;
+    document.getElementById('clockDate').textContent =
+      now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日 (' + days[now.getDay()] + ')';
+
+    // 深夜4:00自動リロード
+    if (hh === '04' && mm === '00' && ss === '00') {
+      location.reload();
+    }
+    // Hub 2 照度センサー未接続時のみ時間帯フォールバック
+    if (!hasHub2LightSensor) {
+      const h = now.getHours();
+      if ((h >= 23 || h < 6) && !nightDismissed) {
+        document.getElementById('nightOverlay').style.display = 'block';
+      }
+    }
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function dismissNightOverlay() {
+    document.getElementById('nightOverlay').style.display = 'none';
+    nightDismissed = true;
+  }
+
+  // 2. ダッシュボードデータ同期 & 天気連動背景
+  function weatherCodeToIcon(code) {
+    if (code === 0) return '☀️';
+    if (code <= 3) return '⛅';
+    if (code <= 48) return '☁️';
+    if (code <= 67) return '🌧️';
+    if (code <= 77) return '❄️';
+    if (code <= 82) return '🌧️';
+    if (code <= 86) return '❄️';
+    return '⛈️';
+  }
+
+  function applyWeatherTheme(code) {
+    let cls = 'weather-sunny';
+    if (code === 0) {
+      cls = 'weather-sunny';
+    } else if (code <= 2) {
+      cls = 'weather-partly';
+    } else if (code <= 48) {
+      cls = 'weather-cloudy';
+    } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+      cls = 'weather-rain';
+    } else if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
+      cls = 'weather-snow';
+    } else {
+      cls = 'weather-storm';
+    }
+    document.body.className = cls;
+  }
+
+  function renderHourlyWeather(hourly) {
+    const list = document.getElementById('hourlyList');
+    list.innerHTML = '';
+    hourly.forEach(function(item) {
+      const div = document.createElement('div');
+      div.className = 'hourly-item';
+      div.innerHTML = '<div class="h-time">' + escapeHtml(item.time) + '</div>' +
+                      '<div class="h-icon">' + weatherCodeToIcon(item.code) + '</div>' +
+                      '<div class="h-temp">' + item.temp + '°</div>' +
+                      '<div class="h-pop">' + item.pop + '%</div>';
+      list.appendChild(div);
+    });
+  }
+
+  function renderPlaceholderHourly() {
+    const now = new Date();
+    const baseHour = now.getHours();
+    const slots = [];
+    for (let i = 0; i < 8; i++) {
+      const h = (baseHour + i * 3) % 24;
+      slots.push({
+        time: String(h).padStart(2, '0') + ':00',
+        code: 0,
+        temp: '--',
+        pop: '--'
+      });
+    }
+    renderHourlyWeather(slots);
+  }
+
+  function refreshAll() {
+    fetchDashboard(true);
+  }
+
+  function fetchDashboard(forceRefresh) {
+    if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) {
+      renderPlaceholderHourly();
+      renderSchedule([]);
+      renderTasks([], 'GAS_ENDPOINTを設定すると表示されます');
+      return;
+    }
+    const query = forceRefresh ? '?action=getDashboardData&refresh=1' : '?action=getDashboardData';
+    fetch(GAS_ENDPOINT + query)
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.weather) {
+          applyWeatherTheme(data.weather.currentCode);
+          document.getElementById('wIcon').textContent = weatherCodeToIcon(data.weather.currentCode);
+          document.getElementById('wTemp').textContent = data.weather.currentTemp + '°';
+          document.getElementById('wMax').textContent = data.weather.maxTemp;
+          document.getElementById('wMin').textContent = data.weather.minTemp;
+          if (data.weather.hourly) renderHourlyWeather(data.weather.hourly);
+        }
+        if (data.events !== undefined) {
+          renderSchedule(data.events);
+        }
+        if (data.tasks !== undefined || data.tasksError) {
+          renderTasks(data.tasks || [], data.tasksError || '');
+        }
+        if (data.hub2) {
+          document.getElementById('hubTemp').textContent =
+            (data.hub2.temp !== null && data.hub2.temp !== undefined) ? data.hub2.temp + '℃' : '--.-℃';
+          document.getElementById('hubHumidity').textContent =
+            (data.hub2.humidity !== null && data.hub2.humidity !== undefined) ? data.hub2.humidity + '%' : '--%';
+
+          // SwitchBot Hub 2 照度センサー連動（レベル1で自動ダークモード）
+          if (data.hub2.lightLevel !== null && data.hub2.lightLevel !== undefined) {
+            hasHub2LightSensor = true;
+            const lv = Number(data.hub2.lightLevel);
+            const overlay = document.getElementById('nightOverlay');
+            if (lv <= 1) {
+              if (!nightDismissed) overlay.style.display = 'block';
+            } else {
+              overlay.style.display = 'none';
+              nightDismissed = false;
+            }
+          }
+        }
+        if (data.acState) renderAcState(data.acState);
+        if (data.music) {
+          updateMusicTitle(data.music.title || '再生待機中');
+          document.getElementById('mArtist').textContent = data.music.artist;
+          const thumbEl = document.getElementById('mThumb');
+          const fallbackEl = document.getElementById('mThumbFallback');
+          if (data.music.thumbnail) {
+            thumbEl.src = data.music.thumbnail;
+            thumbEl.style.display = 'block';
+            fallbackEl.style.display = 'none';
+          } else {
+            thumbEl.style.display = 'none';
+            fallbackEl.style.display = 'block';
+          }
+          isMusicPlaying = data.music.isPlaying;
+          document.getElementById('mPlayBtn').innerHTML = isMusicPlaying ? PAUSE_SVG : PLAY_SVG;
+        }
+      })
+      .catch(function() {});
+  }
+
+  // 2.5 Calendar (予定 & Todo) 描画・操作
+  function renderSchedule(events) {
+    const container = document.getElementById('scheduleList');
+    container.innerHTML = '';
+    if (!events || events.length === 0) {
+      container.innerHTML = '<div class="empty-msg">今日の予定はありません</div>';
+      return;
+    }
+    events.forEach(function(ev) {
+      const row = document.createElement('div');
+      row.className = 'event-item';
+      const timeLabel = ev.isAllDay ? '終日' : ev.start;
+      row.innerHTML = '<div class="event-time">' + escapeHtml(timeLabel) + '</div>' +
+                      '<div class="event-title">' + escapeHtml(ev.title) + '</div>';
+      container.appendChild(row);
+    });
+  }
+
+  function renderTasks(tasks, errMsg) {
+    const container = document.getElementById('todoList');
+    const countEl = document.getElementById('todoCount');
+    container.innerHTML = '';
+
+    if (errMsg) {
+      countEl.textContent = '-';
+      container.innerHTML = '<div class="empty-msg">' + escapeHtml(errMsg) + '</div>';
+      return;
+    }
+
+    let remaining = 0;
+    tasks.forEach(function(t) { if (!t.completed) remaining++; });
+    countEl.textContent = '残' + remaining + '件';
+
+    if (tasks.length === 0) {
+      container.innerHTML = '<div class="empty-msg">Todoはありません</div>';
+      return;
+    }
+
+    tasks.forEach(function(task) {
+      const row = document.createElement('div');
+      row.className = 'todo-item' + (task.completed ? ' done' : '');
+      row.onclick = function() { toggleTodo(task.id, !task.completed, task.source || ''); };
+      row.innerHTML = '<div class="todo-check">' + (task.completed ? '✓' : '') + '</div>' +
+                      '<div class="todo-text">' + escapeHtml(task.title) + '</div>';
+      container.appendChild(row);
+    });
+  }
+
+  function toggleTodo(taskId, completed, source) {
+    if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) return;
+    fetch(GAS_ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'toggleTask', taskId: taskId, completed: completed, source: source })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res.tasks) renderTasks(res.tasks, '');
+    })
+    .catch(function() {});
+  }
+
+  function addTodo() {
+    const input = document.getElementById('todoInput');
+    const title = input.value.trim();
+    if (!title) return;
+    if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) return;
+
+    input.value = '';
+    fetch(GAS_ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'addTask', title: title })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res.tasks) renderTasks(res.tasks, '');
+    })
+    .catch(function() {});
+  }
+
+  function renderAcState(st) {
+    document.getElementById('acTemp').textContent = st.temp;
+    currentAcFan = Number(st.fan) || 1;
+    document.getElementById('acFanLabel').textContent = FAN_LABELS[currentAcFan] || '自動';
+    document.getElementById('btnCool').className = 'ac-cell-btn' + ((st.power === 'on' && st.mode === 2) ? ' active-cool' : '');
+    document.getElementById('btnWarm').className = 'ac-cell-btn' + ((st.power === 'on' && st.mode === 5) ? ' active-warm' : '');
+    document.getElementById('btnDry').className = 'ac-cell-btn' + ((st.power === 'on' && st.mode === 3) ? ' active-dry' : '');
+  }
+
+  function cycleFan() {
+    const nextFan = (currentAcFan % 4) + 1;
+    currentAcFan = nextFan;
+    document.getElementById('acFanLabel').textContent = FAN_LABELS[nextFan];
+    sendSB({ target: 'ac', fan: nextFan });
+  }
+
+  // 3. SwitchBot 送信
+  function sendSB(params) {
+    if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) return;
+    params.action = 'controlSwitchBot';
+    fetch(GAS_ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify(params)
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res.acState) renderAcState(res.acState);
+    })
+    .catch(function() {});
+  }
+
+  // 4. 音楽リモコン
+  function toggleMusic() {
+    sendMusic(isMusicPlaying ? 'pause' : 'play');
+  }
+  function sendMusic(cmd) {
+    if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) return;
+    fetch(GAS_ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'sendMusicCmd', cmd: cmd })
+    })
+    .then(function() { setTimeout(function() { fetchDashboard(false); }, 1500); })
+    .catch(function() {});
+  }
+
+  // 5. Gemini 対話
+  function openGemini() {
+    document.getElementById('geminiModal').classList.add('open');
+    startVoice();
+  }
+  function closeGemini() {
+    document.getElementById('geminiModal').classList.remove('open');
+  }
+  function startVoice() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+    const rec = new SpeechRec();
+    rec.lang = 'ja-JP';
+    document.getElementById('micBtn').textContent = '🔴';
+    rec.onresult = function(e) {
+      const text = e.results[0][0].transcript;
+      document.getElementById('chatInput').value = text;
+      submitGemini();
+    };
+    rec.onend = function() { document.getElementById('micBtn').textContent = '🎤'; };
+    rec.start();
+  }
+  function submitGemini() {
+    const input = document.getElementById('chatInput');
+    const prompt = input.value.trim();
+    if (!prompt) return;
+    input.value = '';
+    const log = document.getElementById('chatLog');
+    log.innerHTML = '<b>あなた:</b> ' + escapeHtml(prompt) + '<br><br><i>Geminiが考えています...</i>';
+
+    if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) {
+      log.innerHTML = '<b>あなた:</b> ' + escapeHtml(prompt) + '<br><br><b>案内:</b> GAS_ENDPOINT にデプロイ済みウェブアプリURLを設定すると回答が表示されます。';
+      return;
+    }
+
+    fetch(GAS_ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'chatGemini', prompt: prompt })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      const reply = res.reply || res.error || 'エラーが発生しました';
+      log.innerHTML = '<b>あなた:</b> ' + escapeHtml(prompt) + '<br><br><b>Gemini:</b> ' + escapeHtml(reply);
+      if ('speechSynthesis' in window && res.reply) {
+        const uttr = new SpeechSynthesisUtterance(reply);
+        uttr.lang = 'ja-JP';
+        speechSynthesis.speak(uttr);
+      }
+    })
+    .catch(function() {
+      log.innerHTML = '<b>あなた:</b> ' + escapeHtml(prompt) + '<br><br><b>エラー:</b> 通信に失敗しました。';
+    });
+  }
+
+  // 初期ロード & 定期ポーリング（5秒ごと）
+  renderPlaceholderHourly();
+  fetchDashboard(false);
+  setInterval(function() { fetchDashboard(false); }, 5000);
+</script>
+</body>
+</html>
