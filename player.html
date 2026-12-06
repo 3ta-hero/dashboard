@@ -62,11 +62,11 @@
 <div class="box">
   <h2>🎵 Music Bridge (iPad 5th)</h2>
   <div class="input-row">
-    <input id="playlistId" type="text" placeholder="プレイリストID (PL...)" onkeydown="if(event.key==='Enter')loadPlaylist()">
+    <input id="playlistId" type="text" placeholder="プレイリストID (PL...) またはURL" onkeydown="if(event.key==='Enter')loadPlaylist()">
     <button onclick="loadPlaylist()">読込</button>
   </div>
   <div id="player"></div>
-  <p id="status">待機中...</p>
+  <p id="status">プレイヤー接続中...</p>
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -80,6 +80,30 @@
     if (savedId) document.getElementById('playlistId').value = savedId;
   } catch (e) {}
 
+  function extractPlaylistId(raw) {
+    const val = (raw || '').trim();
+    const match = val.match(/[?&]list=([^&]+)/);
+    return match ? match[1] : val;
+  }
+
+  function sendMusicState(title, artist, thumbnail, isPlaying) {
+    if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) return;
+    fetch(GAS_ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'updateMusicState',
+        title: title,
+        artist: artist,
+        thumbnail: thumbnail,
+        isPlaying: isPlaying
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .catch(function() {
+      document.getElementById('status').textContent = 'GAS通信エラー（URL・デプロイ設定を確認）';
+    });
+  }
+
   function onYouTubeIframeAPIReady() {
     player = new YT.Player('player', {
       height: '280',
@@ -92,15 +116,40 @@
   }
 
   function onPlayerReady() {
+    document.getElementById('status').textContent = 'プレイヤー接続済み（再生待機中）';
+    sendMusicState('再生待機中', 'プレイリストを読み込んでください', '', false);
+
+    const initialId = extractPlaylistId(document.getElementById('playlistId').value);
+    if (initialId) {
+      player.cuePlaylist({ list: initialId, listType: 'playlist' });
+    }
+
     setInterval(pollCommands, 2500);
+    setInterval(function() {
+      if (!player || !player.getVideoData) return;
+      const data = player.getVideoData() || {};
+      const state = player.getPlayerState ? player.getPlayerState() : -1;
+      const isPlaying = (state === YT.PlayerState.PLAYING);
+      if (data.video_id) {
+        sendMusicState(
+          data.title || '再生待機中',
+          data.author || '',
+          'https://i.ytimg.com/vi/' + data.video_id + '/hqdefault.jpg',
+          isPlaying
+        );
+      }
+    }, 30000);
   }
 
   function loadPlaylist() {
-    const listId = document.getElementById('playlistId').value.trim();
+    const raw = document.getElementById('playlistId').value;
+    const listId = extractPlaylistId(raw);
     if (!listId || !player) return;
+    document.getElementById('playlistId').value = listId;
     try {
       localStorage.setItem('yt_playlist_id', listId);
     } catch (e) {}
+    document.getElementById('status').textContent = 'プレイリスト読込中...';
     player.loadPlaylist({ list: listId, listType: 'playlist' });
   }
 
@@ -109,19 +158,13 @@
     const data = player.getVideoData() || {};
     if (!data.video_id) return;
 
-    document.getElementById('status').textContent = (isPlaying ? '再生中: ' : '停止中: ') + data.title;
-
-    if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) return;
-    fetch(GAS_ENDPOINT, {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'updateMusicState',
-        title: data.title,
-        artist: data.author,
-        thumbnail: 'https://i.ytimg.com/vi/' + data.video_id + '/hqdefault.jpg',
-        isPlaying: isPlaying
-      })
-    }).catch(function() {});
+    document.getElementById('status').textContent = (isPlaying ? '再生中: ' : '停止中: ') + (data.title || '');
+    sendMusicState(
+      data.title || '不明な曲',
+      data.author || '',
+      'https://i.ytimg.com/vi/' + data.video_id + '/hqdefault.jpg',
+      isPlaying
+    );
   }
 
   function pollCommands() {

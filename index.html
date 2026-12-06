@@ -77,7 +77,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 16px;
     align-items: center;
-    padding: 8px 8px;
+    padding: 6px 8px;
     flex: 0 0 auto;
   }
   .clock-area {
@@ -86,7 +86,7 @@
     justify-content: center;
   }
   .clock-time {
-    font-size: 92px;
+    font-size: 94px;
     font-weight: 800;
     line-height: 0.95;
     letter-spacing: -3px;
@@ -94,7 +94,7 @@
     text-shadow: 0 2px 12px rgba(15, 23, 42, 0.22);
   }
   .clock-date {
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 600;
     color: var(--sub);
     margin-top: 8px;
@@ -119,10 +119,10 @@
   .weather-temp-lg { font-size: 58px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
   .weather-minmax {
     text-align: right;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--sub);
-    line-height: 1.6;
+    line-height: 1.55;
   }
   .hourly-list {
     display: flex;
@@ -131,14 +131,14 @@
   }
   .hourly-item {
     text-align: center;
-    font-size: 11px;
+    font-size: 13px;
     flex: 1;
     padding: 3px 2px;
   }
-  .hourly-item .h-time { color: var(--sub); font-size: 10px; font-weight: 700; }
-  .hourly-item .h-icon { font-size: 16px; margin: 2px 0; }
-  .hourly-item .h-temp { font-weight: 700; }
-  .hourly-item .h-pop { color: #7DD3FC; font-size: 10px; font-weight: 700; }
+  .hourly-item .h-time { color: var(--sub); font-size: 12px; font-weight: 700; }
+  .hourly-item .h-icon { font-size: 18px; margin: 2px 0; }
+  .hourly-item .h-temp { font-weight: 700; font-size: 13px; }
+  .hourly-item .h-pop { color: #7DD3FC; font-size: 12px; font-weight: 700; }
 
   /* 下部: 左右2列グリッド */
   .grid {
@@ -180,7 +180,7 @@
     gap: 8px;
   }
   .card-title {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--sub);
     letter-spacing: 0.08em;
@@ -189,12 +189,12 @@
   .card-header .card-title { margin-bottom: 0; }
   .icon-btn {
     flex: 0 0 auto;
-    padding: 3px 9px;
-    font-size: 11px;
+    padding: 4px 10px;
+    font-size: 13px;
     border-radius: 8px;
   }
 
-  /* 左1列全体: CALENDAR（予定とToDoを同じ縦幅に揃える） */
+  /* 左1列全体: CALENDAR（予定とToDoを同じ縦幅に揃える・大きめフォント） */
   .calendar-card {
     flex: 1;
     justify-content: flex-start;
@@ -213,10 +213,10 @@
     min-height: 0;
   }
   .cal-sub-title {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--sub);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -227,27 +227,27 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     -webkit-overflow-scrolling: touch;
   }
   .empty-msg {
     color: var(--sub);
-    font-size: 12px;
-    padding: 8px 0;
+    font-size: 14px;
+    padding: 10px 0;
     text-align: center;
   }
   .event-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 9px;
+    gap: 10px;
+    padding: 8px 11px;
     background: var(--inner-bg);
-    border-radius: 8px;
-    border-left: 3px solid var(--accent);
-    font-size: 13px;
+    border-radius: 9px;
+    border-left: 4px solid var(--accent);
+    font-size: 16px;
   }
   .event-time {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     color: #7DD3FC;
     white-space: nowrap;
@@ -268,43 +268,43 @@
   .todo-add-row input {
     flex: 1;
     min-width: 0;
-    padding: 6px 9px;
+    padding: 7px 10px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 15px;
     background: rgba(255, 255, 255, 0.12);
     color: var(--text);
   }
   .todo-add-row input::placeholder { color: var(--sub); }
   .todo-add-row button {
     flex: 0 0 auto;
-    padding: 6px 12px;
-    font-size: 12px;
+    padding: 7px 14px;
+    font-size: 14px;
     border-radius: 8px;
   }
   .todo-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 9px;
+    gap: 10px;
+    padding: 8px 11px;
     background: var(--inner-bg);
-    border-radius: 8px;
+    border-radius: 9px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 16px;
   }
   .todo-item.done .todo-text {
     text-decoration: line-through;
     color: var(--sub);
   }
   .todo-check {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
     border: 2px solid #94A3B8;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     flex-shrink: 0;
     background: transparent;
@@ -322,7 +322,7 @@
     white-space: nowrap;
   }
 
-  /* 右1: MUSIC（ジャケット少し小さめに調整＋右側中央揃え＋長タイトル自動スクロール） */
+  /* 右1: MUSIC */
   .music-card {
     flex: 1;
     justify-content: space-between;
@@ -374,7 +374,7 @@
     overflow: hidden;
   }
   .music-title {
-    font-size: 17px;
+    font-size: 20px;
     font-weight: 800;
     white-space: nowrap;
     overflow: hidden;
@@ -397,7 +397,7 @@
     100% { transform: translateX(-100%); }
   }
   .music-artist {
-    font-size: 13px;
+    font-size: 15px;
     color: var(--sub);
     margin-top: 4px;
     white-space: nowrap;
@@ -413,8 +413,8 @@
   }
   .spot-btn {
     flex: 0 0 auto;
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     padding: 0;
     border: none;
     background: transparent;
@@ -430,8 +430,8 @@
   }
   .spot-play {
     flex: 0 0 auto;
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     padding: 0;
     border: none;
     border-radius: 50%;
@@ -460,13 +460,13 @@
     background: var(--inner-bg);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 4px 10px;
-    font-size: 12px;
+    padding: 5px 11px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--text);
   }
   .hub2-label {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--sub);
     font-weight: 700;
   }
@@ -476,7 +476,7 @@
     gap: 5px;
   }
   .remote-section-label {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--sub);
   }
@@ -487,6 +487,7 @@
   }
   .light-row button {
     padding: 12px 8px;
+    font-size: 15px;
   }
 
   /* エアコン 4列同幅 */
@@ -512,7 +513,7 @@
     border-radius: 0;
     background: transparent;
     padding: 6px 4px;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 800;
     flex: 1;
     color: var(--text);
@@ -529,19 +530,19 @@
     background: var(--inner-bg);
   }
   .rocker-label {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--sub);
     display: block;
   }
   .rocker-val {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 800;
     color: var(--text);
   }
   .ac-cell-btn {
     padding: 8px 4px;
-    font-size: 13px;
+    font-size: 15px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -549,7 +550,7 @@
     line-height: 1.15;
   }
   .fan-sub {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--sub);
     margin-top: 2px;
   }
@@ -564,7 +565,7 @@
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.82), rgba(139, 92, 246, 0.82));
     color: #FFF;
     border: 1px solid rgba(255, 255, 255, 0.24);
-    font-size: 15px;
+    font-size: 17px;
     border-radius: 12px;
     padding: 11px;
     display: flex;
@@ -580,7 +581,7 @@
     color: var(--text);
     border-radius: 10px;
     padding: 9px 8px;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     flex: 1;
@@ -611,13 +612,13 @@
   }
   .chat-log {
     height: 220px; overflow-y: auto; background: rgba(30, 41, 59, 0.72);
-    border-radius: 12px; padding: 14px; font-size: 16px; line-height: 1.6;
+    border-radius: 12px; padding: 14px; font-size: 17px; line-height: 1.6;
     border: 1px solid var(--border);
   }
   .chat-input-row { display: flex; gap: 8px; }
   .chat-input-row input {
     flex: 1; padding: 12px; border: 1px solid var(--border);
-    border-radius: 10px; font-size: 16px;
+    border-radius: 10px; font-size: 17px;
     background: rgba(255, 255, 255, 0.12); color: var(--text);
   }
 
@@ -701,13 +702,13 @@
           </div>
           <div class="music-controls">
             <button class="spot-btn" aria-label="前の曲" onclick="sendMusic('prev')">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
             </button>
             <button id="mPlayBtn" class="spot-play" aria-label="再生/停止" onclick="toggleMusic()">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </button>
             <button class="spot-btn" aria-label="次の曲" onclick="sendMusic('next')">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
             </button>
           </div>
         </div>
@@ -799,8 +800,8 @@
   let currentAcFan = 1; // 1:自動, 2:弱, 3:中, 4:強
   const FAN_LABELS = { 1: '自動', 2: '弱', 3: '中', 4: '強' };
 
-  const PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-  const PAUSE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  const PLAY_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  const PAUSE_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
 
   function escapeHtml(str) {
     return String(str)
