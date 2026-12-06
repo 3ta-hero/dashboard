@@ -650,11 +650,11 @@
     <div class="weather-now">
       <div class="weather-main">
         <span id="wIcon" class="weather-icon-lg">☀️</span>
-        <span id="wTemp" class="weather-temp-lg">--°</span>
+        <span id="wTemp" class="weather-temp-lg">--°C</span>
       </div>
       <div class="weather-minmax">
-        <div>最高 <span id="wMax">--</span>°</div>
-        <div>最低 <span id="wMin">--</span>°</div>
+        <div>最高 <span id="wMax">--</span>°C</div>
+        <div>最低 <span id="wMin">--</span>°C</div>
       </div>
     </div>
     <div id="hourlyList" class="hourly-list"></div>
@@ -905,7 +905,7 @@
       div.className = 'hourly-item';
       div.innerHTML = '<div class="h-time">' + escapeHtml(item.time) + '</div>' +
                       '<div class="h-icon">' + weatherCodeToIcon(item.code) + '</div>' +
-                      '<div class="h-temp">' + item.temp + '°</div>' +
+                      '<div class="h-temp">' + item.temp + '°C</div>' +
                       '<div class="h-pop">' + item.pop + '%</div>';
       list.appendChild(div);
     });
@@ -945,7 +945,7 @@
         if (data.weather) {
           applyWeatherTheme(data.weather.currentCode);
           document.getElementById('wIcon').textContent = weatherCodeToIcon(data.weather.currentCode);
-          document.getElementById('wTemp').textContent = data.weather.currentTemp + '°';
+          document.getElementById('wTemp').textContent = data.weather.currentTemp + '°C';
           document.getElementById('wMax').textContent = data.weather.maxTemp;
           document.getElementById('wMin').textContent = data.weather.minTemp;
           if (data.weather.hourly) renderHourlyWeather(data.weather.hourly);
