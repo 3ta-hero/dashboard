@@ -9,7 +9,7 @@
 <style>
   :root {
     --bg-grad: linear-gradient(135deg, #334155 0%, #1E293B 60%, #1E2430 100%);
-    --card-bg: rgba(71, 85, 105, 0.34);
+    --card-bg: rgba(15, 23, 42, 0.36);
     --card-border: rgba(255, 255, 255, 0.20);
     --inner-bg: rgba(255, 255, 255, 0.09);
     --btn-bg: rgba(255, 255, 255, 0.12);
@@ -21,6 +21,7 @@
     --warm: #F97316;
     --cool: #38BDF8;
     --dry: #14B8A6;
+    --remote-btn-h: 72px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -38,37 +39,37 @@
   /* 天気連動背景 */
   body.weather-sunny {
     background:
-      radial-gradient(circle at 78% 12%, rgba(251, 191, 36, 0.36) 0%, transparent 50%),
-      radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.28) 0%, transparent 55%),
-      linear-gradient(135deg, #2D4A6E 0%, #334155 55%, #1E293B 100%);
+      radial-gradient(circle at 82% 14%, rgba(253, 224, 71, 0.52) 0%, transparent 46%),
+      radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.35) 0%, transparent 55%),
+      linear-gradient(135deg, #0369A1 0%, #0284C7 48%, #1E3A8A 100%);
   }
   body.weather-partly {
     background:
-      radial-gradient(circle at 78% 14%, rgba(226, 232, 240, 0.26) 0%, transparent 52%),
-      radial-gradient(circle at 22% 20%, rgba(96, 165, 250, 0.22) 0%, transparent 55%),
-      linear-gradient(135deg, #3B495E 0%, #2E3B4E 55%, #1E293B 100%);
+      radial-gradient(circle at 76% 14%, rgba(255, 255, 255, 0.34) 0%, transparent 48%),
+      radial-gradient(circle at 22% 20%, rgba(96, 165, 250, 0.28) 0%, transparent 55%),
+      linear-gradient(135deg, #2563EB 0%, #475569 58%, #1E293B 100%);
   }
   body.weather-cloudy {
     background:
-      radial-gradient(circle at 50% 8%, rgba(212, 212, 216, 0.24) 0%, transparent 60%),
-      linear-gradient(135deg, #52525B 0%, #3F3F46 55%, #27272A 100%);
+      radial-gradient(circle at 50% 8%, rgba(226, 232, 240, 0.26) 0%, transparent 58%),
+      linear-gradient(135deg, #64748B 0%, #475569 55%, #334155 100%);
   }
   body.weather-rain {
     background:
-      radial-gradient(circle at 76% 16%, rgba(56, 189, 248, 0.34) 0%, transparent 54%),
-      radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.28) 0%, transparent 55%),
-      linear-gradient(135deg, #1E3A5F 0%, #273B59 55%, #17253B 100%);
+      radial-gradient(circle at 76% 16%, rgba(56, 189, 248, 0.38) 0%, transparent 52%),
+      radial-gradient(circle at 20% 80%, rgba(37, 99, 235, 0.30) 0%, transparent 55%),
+      linear-gradient(135deg, #0F172A 0%, #1E3A5F 50%, #0C4A6E 100%);
   }
   body.weather-snow {
     background:
-      radial-gradient(circle at 72% 14%, rgba(224, 242, 254, 0.36) 0%, transparent 54%),
-      radial-gradient(circle at 20% 25%, rgba(186, 230, 253, 0.24) 0%, transparent 55%),
-      linear-gradient(135deg, #475569 0%, #3B4C63 55%, #273549 100%);
+      radial-gradient(circle at 72% 14%, rgba(255, 255, 255, 0.46) 0%, transparent 52%),
+      radial-gradient(circle at 20% 25%, rgba(186, 230, 253, 0.30) 0%, transparent 55%),
+      linear-gradient(135deg, #94A3B8 0%, #64748B 52%, #475569 100%);
   }
   body.weather-storm {
     background:
-      radial-gradient(circle at 75% 18%, rgba(168, 85, 247, 0.32) 0%, transparent 54%),
-      linear-gradient(135deg, #2E285E 0%, #27273F 58%, #18182B 100%);
+      radial-gradient(circle at 75% 18%, rgba(192, 132, 252, 0.40) 0%, transparent 52%),
+      linear-gradient(135deg, #312E81 0%, #1E1B4B 58%, #0F172A 100%);
   }
 
   /* 上部: カードなしのDate&Time & Weather統合ヘッダー */
@@ -194,7 +195,7 @@
     border-radius: 8px;
   }
 
-  /* 左1列全体: CALENDAR（予定とToDoを同じ縦幅に揃える・大きめフォント） */
+  /* 左1列全体: CALENDAR */
   .calendar-card {
     flex: 1;
     justify-content: flex-start;
@@ -338,7 +339,7 @@
   }
   .music-thumb-wrap {
     height: 100%;
-    max-height: 150px;
+    max-height: 155px;
     max-width: 40%;
     aspect-ratio: 1 / 1;
     border-radius: 14px;
@@ -447,7 +448,7 @@
     transform: scale(0.94);
   }
 
-  /* 右2: REMOTE CONTROL by SwitchBot */
+  /* 右2: REMOTE CONTROL by SwitchBot（照明・エアコンのボタンサイズ統一＆縦幅拡大） */
   .remote-card {
     flex: 0 0 auto;
     justify-content: flex-start;
@@ -483,18 +484,23 @@
   .light-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: var(--remote-btn-h);
     gap: 8px;
   }
   .light-row button {
-    padding: 12px 8px;
+    height: 100%;
+    padding: 8px 4px;
     font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  /* エアコン 4列同幅 */
+  /* エアコン 4列同幅（照明と同じ行高 --remote-btn-h） */
   .ac-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: 64px 64px;
+    grid-template-rows: var(--remote-btn-h) var(--remote-btn-h);
     gap: 8px;
     align-items: stretch;
   }
@@ -514,7 +520,7 @@
     border-radius: 0;
     background: transparent;
     padding: 0;
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 800;
     line-height: 1;
     flex: 1;
@@ -531,7 +537,7 @@
   .rocker-mid {
     flex: 0 0 auto;
     text-align: center;
-    padding: 4px 2px;
+    padding: 5px 2px;
     line-height: 1.15;
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
@@ -549,6 +555,7 @@
     color: var(--text);
   }
   .ac-cell-btn {
+    height: 100%;
     padding: 8px 4px;
     font-size: 15px;
     display: flex;
@@ -560,26 +567,7 @@
   .fan-sub {
     font-size: 12px;
     color: var(--sub);
-    margin-top: 2px;
-  }
-
-  /* 右3: Gemini Live */
-  .gemini-card {
-    padding: 10px 14px;
-    flex: 0 0 auto;
-  }
-  .gemini-btn {
-    width: 100%;
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.82), rgba(139, 92, 246, 0.82));
-    color: #FFF;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    font-size: 17px;
-    border-radius: 12px;
-    padding: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+    margin-top: 3px;
   }
 
   /* ボタン共通 */
@@ -595,40 +583,9 @@
     flex: 1;
   }
   button:active { background: var(--btn-hover); transform: scale(0.98); }
-  button.primary { background: rgba(59, 130, 246, 0.78); color: #FFF; border-color: rgba(147, 197, 253, 0.45); }
   button.active-cool { background: rgba(14, 165, 233, 0.82); color: #FFF; border-color: rgba(125, 211, 252, 0.5); }
   button.active-warm { background: rgba(249, 115, 22, 0.82); color: #FFF; border-color: rgba(253, 186, 116, 0.5); }
   button.active-dry { background: rgba(20, 184, 166, 0.82); color: #FFF; border-color: rgba(94, 234, 212, 0.5); }
-
-  /* Geminiモーダル */
-  .modal {
-    display: none; position: fixed; inset: 0;
-    background: rgba(15, 23, 42, 0.55);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    align-items: center; justify-content: center; padding: 20px; z-index: 100;
-  }
-  .modal.open { display: flex; }
-  .modal-box {
-    background: rgba(51, 65, 85, 0.90);
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
-    width: 100%; max-width: 600px;
-    border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px;
-    border: 1px solid var(--card-border);
-    color: var(--text);
-  }
-  .chat-log {
-    height: 220px; overflow-y: auto; background: rgba(30, 41, 59, 0.72);
-    border-radius: 12px; padding: 14px; font-size: 17px; line-height: 1.6;
-    border: 1px solid var(--border);
-  }
-  .chat-input-row { display: flex; gap: 8px; }
-  .chat-input-row input {
-    flex: 1; padding: 12px; border: 1px solid var(--border);
-    border-radius: 10px; font-size: 17px;
-    background: rgba(255, 255, 255, 0.12); color: var(--text);
-  }
 
   /* Hub 2 照度レベル1 自動ダークモードオーバーレイ */
   #nightOverlay {
@@ -672,7 +629,7 @@
       </div>
       <div class="cal-stack">
         <div class="cal-pane">
-          <div class="cal-sub-title"><span>今日の予定</span></div>
+          <div class="cal-sub-title"><span>Today’s Schedule</span></div>
           <div id="scheduleList" class="scroll-list">
             <div class="empty-msg">読込中...</div>
           </div>
@@ -684,7 +641,7 @@
           </div>
           <div class="todo-add-row">
             <input id="todoInput" type="text" placeholder="追加..." onkeydown="if(event.key==='Enter')addTodo()">
-            <button class="primary" onclick="addTodo()">＋</button>
+            <button onclick="addTodo()">＋</button>
           </div>
           <div id="todoList" class="scroll-list">
             <div class="empty-msg">読込中...</div>
@@ -694,18 +651,18 @@
     </div>
   </div>
 
-  <!-- 右列: MUSIC → REMOTE CONTROL by SwitchBot → Gemini Live -->
+  <!-- 右列: MUSIC → REMOTE CONTROL by SwitchBot -->
   <div class="col">
     <div class="card music-card">
-      <div class="card-title" style="margin-bottom:0;">MUSIC</div>
+      <div class="card-title" style="margin-bottom:0;">MUSIC by Spotify</div>
       <div class="music-row">
         <div class="music-thumb-wrap">
-          <span id="mThumbFallback">🎵</span>
+          <span id="mThumbFallback" style="display:flex;align-items:center;justify-content:center;color:#FFFFFF;"><svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span>
           <img id="mThumb" class="music-thumb" alt="Album Art">
         </div>
         <div class="music-right">
           <div class="music-meta">
-            <div id="mTitle" class="music-title"><span id="mTitleText" class="music-title-text">再生待機中</span></div>
+            <div id="mTitle" class="music-title"><span id="mTitleText" class="music-title-text">Not Playing</span></div>
             <div id="mArtist" class="music-artist">---</div>
           </div>
           <div class="music-controls">
@@ -772,31 +729,11 @@
         </div>
       </div>
     </div>
-
-    <div class="card gemini-card">
-      <button class="gemini-btn" onclick="openGemini()">✨ Gemini Live</button>
-    </div>
   </div>
 </div>
 
 <!-- 自動ダークモードオーバーレイ（タップで一時解除） -->
 <div id="nightOverlay" onclick="dismissNightOverlay()"></div>
-
-<!-- Gemini 会話モーダル -->
-<div id="geminiModal" class="modal">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-weight:800;font-size:18px;">✨ Gemini Live</span>
-      <button style="flex:0 0 80px;padding:8px;" onclick="closeGemini()">閉じる</button>
-    </div>
-    <div id="chatLog" class="chat-log">マイクボタンを押して話しかけるか、下にテキストを入力してください。</div>
-    <div class="chat-input-row">
-      <button id="micBtn" style="flex:0 0 60px;" onclick="startVoice()">🎤</button>
-      <input id="chatInput" type="text" placeholder="質問を入力..." onkeydown="if(event.key==='Enter')submitGemini()">
-      <button class="primary" style="flex:0 0 80px;" onclick="submitGemini()">送信</button>
-    </div>
-  </div>
-</div>
 
 <script>
   // ★ここにGASのウェブアプリURLを設定
@@ -835,7 +772,7 @@
     if (titleText) updateMusicTitle(titleText.textContent);
   });
 
-  // 1. 時計更新（分表記） & 深夜4:00リロード
+  // 1. 時計更新（英語日付・分表記） & 深夜4:00リロード
   function updateClock() {
     const now = new Date();
     const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -881,9 +818,9 @@
 
   function applyWeatherTheme(code) {
     let cls = 'weather-sunny';
-    if (code === 0) {
+    if (code <= 1) {
       cls = 'weather-sunny';
-    } else if (code <= 2) {
+    } else if (code === 2) {
       cls = 'weather-partly';
     } else if (code <= 48) {
       cls = 'weather-cloudy';
@@ -977,7 +914,7 @@
         }
         if (data.acState) renderAcState(data.acState);
         if (data.music) {
-          updateMusicTitle(data.music.title || '再生待機中');
+          updateMusicTitle(data.music.title || 'Not Playing');
           document.getElementById('mArtist').textContent = data.music.artist;
           const thumbEl = document.getElementById('mThumb');
           const fallbackEl = document.getElementById('mThumbFallback');
@@ -987,7 +924,7 @@
             fallbackEl.style.display = 'none';
           } else {
             thumbEl.style.display = 'none';
-            fallbackEl.style.display = 'block';
+            fallbackEl.style.display = 'flex';
           }
           isMusicPlaying = data.music.isPlaying;
           document.getElementById('mPlayBtn').innerHTML = isMusicPlaying ? PAUSE_SVG : PLAY_SVG;
@@ -1001,7 +938,7 @@
     const container = document.getElementById('scheduleList');
     container.innerHTML = '';
     if (!events || events.length === 0) {
-      container.innerHTML = '<div class="empty-msg">今日の予定はありません</div>';
+      container.innerHTML = '<div class="empty-msg">No events today</div>';
       return;
     }
     events.forEach(function(ev) {
@@ -1030,7 +967,7 @@
     countEl.textContent = '残' + remaining + '件';
 
     if (tasks.length === 0) {
-      container.innerHTML = '<div class="empty-msg">Todoはありません</div>';
+      container.innerHTML = '<div class="empty-msg">No To-Do items</div>';
       return;
     }
 
@@ -1118,60 +1055,6 @@
     })
     .then(function() { setTimeout(function() { fetchDashboard(false); }, 1500); })
     .catch(function() {});
-  }
-
-  // 5. Gemini 対話
-  function openGemini() {
-    document.getElementById('geminiModal').classList.add('open');
-    startVoice();
-  }
-  function closeGemini() {
-    document.getElementById('geminiModal').classList.remove('open');
-  }
-  function startVoice() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) return;
-    const rec = new SpeechRec();
-    rec.lang = 'ja-JP';
-    document.getElementById('micBtn').textContent = '🔴';
-    rec.onresult = function(e) {
-      const text = e.results[0][0].transcript;
-      document.getElementById('chatInput').value = text;
-      submitGemini();
-    };
-    rec.onend = function() { document.getElementById('micBtn').textContent = '🎤'; };
-    rec.start();
-  }
-  function submitGemini() {
-    const input = document.getElementById('chatInput');
-    const prompt = input.value.trim();
-    if (!prompt) return;
-    input.value = '';
-    const log = document.getElementById('chatLog');
-    log.innerHTML = '<b>あなた:</b> ' + escapeHtml(prompt) + '<br><br><i>Geminiが考えています...</i>';
-
-    if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) {
-      log.innerHTML = '<b>あなた:</b> ' + escapeHtml(prompt) + '<br><br><b>案内:</b> GAS_ENDPOINT にデプロイ済みウェブアプリURLを設定すると回答が表示されます。';
-      return;
-    }
-
-    fetch(GAS_ENDPOINT, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'chatGemini', prompt: prompt })
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-      const reply = res.reply || res.error || 'エラーが発生しました';
-      log.innerHTML = '<b>あなた:</b> ' + escapeHtml(prompt) + '<br><br><b>Gemini:</b> ' + escapeHtml(reply);
-      if ('speechSynthesis' in window && res.reply) {
-        const uttr = new SpeechSynthesisUtterance(reply);
-        uttr.lang = 'ja-JP';
-        speechSynthesis.speak(uttr);
-      }
-    })
-    .catch(function() {
-      log.innerHTML = '<b>あなた:</b> ' + escapeHtml(prompt) + '<br><br><b>エラー:</b> 通信に失敗しました。';
-    });
   }
 
   // 初期ロード & 定期ポーリング（5秒ごと）
