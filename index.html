@@ -523,9 +523,27 @@
 
   /* 右2: REMOTE CONTROL by SwitchBot（照明・エアコンのボタンサイズ統一＆縦幅拡大） */
   .remote-card {
+    position: relative;
     flex: 0 0 auto;
     justify-content: flex-start;
     gap: 10px;
+  }
+  .sb-toast {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(127, 29, 29, 0.92);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #FEE2E2;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    display: none;
+    z-index: 10;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.45);
   }
   .hub2-badge {
     display: flex;
@@ -808,6 +826,7 @@
           <button class="ac-cell-btn" onclick="sendSB({target:'ac', cmd:'swing'})">風向</button>
         </div>
       </div>
+      <div id="sbToast" class="sb-toast"></div>
     </div>
   </div>
 </div>
@@ -1182,6 +1201,18 @@
   }
 
   // 3. SwitchBot 送信
+  let sbToastTimer = null;
+  function showSbToast(msg) {
+    const el = document.getElementById('sbToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    if (sbToastTimer) clearTimeout(sbToastTimer);
+    sbToastTimer = setTimeout(function() {
+      el.style.display = 'none';
+    }, 4500);
+  }
+
   function sendSB(params) {
     if (GAS_ENDPOINT.indexOf('YOUR_DEPLOY_ID') !== -1) return;
     params.action = 'controlSwitchBot';
@@ -1192,8 +1223,14 @@
     .then(function(r) { return r.json(); })
     .then(function(res) {
       if (res.acState) renderAcState(res.acState);
+      if (res.status === 'error' || (res.apiRes && res.apiRes.statusCode !== 100)) {
+        const msg = res.error || (res.apiRes && res.apiRes.message) || 'SwitchBot操作に失敗しました';
+        showSbToast(msg);
+      }
     })
-    .catch(function() {});
+    .catch(function() {
+      showSbToast('通信エラーが発生しました');
+    });
   }
 
   // 4. 音楽リモコン
