@@ -2,9 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="themeColorMeta" content="#0F172A">
 <title>Smart Home Dashboard</title>
 <style>
   :root {
@@ -24,12 +25,17 @@
     --remote-btn-h: 72px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html {
+    height: 100%;
+    background: #0F172A;
+  }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     background: var(--bg-grad);
     color: var(--text);
     height: 100vh;
     padding: 14px 16px;
+    padding-top: calc(14px + env(safe-area-inset-top));
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -410,12 +416,12 @@
     align-items: center;
     justify-content: center;
     padding: 0 10px;
-    gap: 18px;
+    gap: 16px;
   }
   .music-thumb-wrap {
-    width: 148px;
-    height: 148px;
-    border-radius: 14px;
+    width: 112px;
+    height: 112px;
+    border-radius: 12px;
     background: var(--inner-bg);
     flex-shrink: 0;
     display: flex;
@@ -931,6 +937,18 @@
       cls = 'weather-storm';
     }
     document.body.className = cls;
+    const topColors = {
+      'weather-sunny': '#0C4A6E',
+      'weather-partly': '#1E3A8A',
+      'weather-cloudy': '#475569',
+      'weather-rain': '#0F172A',
+      'weather-snow': '#334155',
+      'weather-storm': '#090D16'
+    };
+    const topColor = topColors[cls] || '#0F172A';
+    document.documentElement.style.backgroundColor = topColor;
+    const metaTheme = document.getElementById('themeColorMeta');
+    if (metaTheme) metaTheme.setAttribute('content', topColor);
     setWeatherParticles(cls);
   }
 
